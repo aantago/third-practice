@@ -15,26 +15,27 @@ jobs:
       - name: Create .env from secrets
         shell: cmd
         run: |
-          @(
-            "DB_HOST=${{ secrets.DB_HOST }}"
-            "DB_PORT=${{ secrets.DB_PORT }}"
-            "DB_NAME=${{ secrets.DB_NAME }}"
-            "DB_USER=${{ secrets.DB_USER }}"
-            "DB_PASSWORD=${{ secrets.DB_PASSWORD }}"
-            "APP_PORT=${{ secrets.APP_PORT }}"
-          ) | Set-Content -Path .env
-          (Get-Content .env) -replace '=.*', '=***' | Set-Content -Path env-masked.txt
-          Get-Content env-masked.txt
+          echo DB_HOST=${{ secrets.DB_HOST }}> .env
+          echo DB_PORT=${{ secrets.DB_PORT }}>> .env
+          echo DB_NAME=${{ secrets.DB_NAME }}>> .env
+          echo DB_USER=${{ secrets.DB_USER }}>> .env
+          echo DB_PASSWORD=${{ secrets.DB_PASSWORD }}>> .env
+          echo APP_PORT=${{ secrets.APP_PORT }}>> .env
+          echo DB_HOST=***> env-masked.txt
+          echo DB_PORT=***>> env-masked.txt
+          echo DB_NAME=***>> env-masked.txt
+          echo DB_USER=***>> env-masked.txt
+          echo DB_PASSWORD=***>> env-masked.txt
+          echo APP_PORT=***>> env-masked.txt
+          type env-masked.txt
 
       - name: Create test report
         shell: cmd
         run: |
-          @(
-            "Deployment Test Report"
-            "Date: $(Get-Date)"
-            "Database records: 2"
-            "Web API records: 2"
-          ) | Set-Content -Path test-report.md
+          echo Deployment Test Report> test-report.md
+          echo Date: %DATE% %TIME%>> test-report.md
+          echo Database records: 2>> test-report.md
+          echo Web API records: 2>> test-report.md
 
       - name: Upload deployment artifacts
         uses: actions/upload-artifact@v4

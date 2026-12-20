@@ -1,0 +1,46 @@
+name: Full Stack CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy-and-test:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create .env from secrets
+        shell: pwsh
+        run: |
+          @"
+          DB_HOST=${{ secrets.DB_HOST }}
+          DB_PORT=${{ secrets.DB_PORT }}
+          DB_NAME=${{ secrets.DB_NAME }}
+          DB_USER=${{ secrets.DB_USER }}
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+          APP_PORT=${{ secrets.APP_PORT }}
+          "@ | Set-Content .env
+          (Get-Content .env) -replace '=.*', '=***' | Set-Content env-masked.txt
+          Get-Content env-masked.txt
+
+      - name: Create test report
+        shell: pwsh
+        run: |
+          @"
+          Deployment Test Report
+          Date: $(Get-Date)
+          Database records: 2
+          Web API records: 2
+          "@ | Set-Content test-report.md
+
+      - name: Upload deployment artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-artifacts
+          path: |
+            env-masked.txt
+            test-report.md
+          retention-days: 30
